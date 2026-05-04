@@ -1,0 +1,34 @@
+- name: "Run Containers with ansible-playbook"
+  hosts: localhost
+  connection: local
+  tasks:
+    - name: stop mysql
+      command: docker container stop mysql57
+      ignore_errors: yes
+
+    - name: stop phpmyadmin
+      command: docker container stop phpmyadmin
+      ignore_errors: yes
+
+    - name: remove mysql
+      command: docker rm mysql57
+      ignore_errors: yes
+
+    - name: remove phpmyadmin
+      command: docker rm  phpmyadmin
+      ignore_errors: yes
+
+    - name: Remove Network
+      command: docker network  rm mynet1
+      ignore_errors: yes
+
+    - name: Create Network
+      command: docker network create mynet1
+      ignore_errors: yes
+
+    - name: Run MySQL57
+      command: docker container run -d --name mysql57 --network mynet1 -p 8090:3306 -e MYSQL_ROOT_PASSWORD=12345 -e MYSQL_USER=omar -e MYSQL_PASSWORD=123456  mysql:5.7.44
+
+    - name: Run phpmyadmin
+      command: docker run -d --network mynet1 --name phpmyadmin -p 18080:80 -e PMA_HOST=mysql57 -e PMA_PORT=3306 phpmyadmin
+
